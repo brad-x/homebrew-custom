@@ -94,7 +94,7 @@ class QemuHvdbt < Formula
 
   patch do
     url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/0006-target-i386-add-the-hvdbt-hybrid-engine-glue.patch"
-    sha256 "407397538555cbd1396afd1730c2db12cb5f2f33fac78f2fb0001ca86e9a65b6"
+    sha256 "3b5616f8cfc425048a31b501142a9a69e4e0435419e84f90e24cbf908956b1c9"
   end
 
   patch do
