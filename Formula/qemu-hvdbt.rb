@@ -4,6 +4,7 @@ class QemuHvdbt < Formula
   url "https://download.qemu.org/qemu-11.1.4.tar.xz"
   sha256 "2ec793f6eb71425797906837e05f7539df2ba580810d5bcfcbb06f2dc9b07458"
   license "GPL-2.0-only"
+  revision 1
 
   livecheck do
     url "https://www.qemu.org/download/"
@@ -18,8 +19,11 @@ class QemuHvdbt < Formula
   depends_on "ninja" => :build
   depends_on "pkgconf" => :build
   depends_on "python-setuptools" => :build
-  depends_on "python@3.14" => :build # keep aligned with meson
+  depends_on "python@3.15" => :build # keep aligned with meson
   depends_on "spice-protocol" => :build
+  # Secure Boot vars (Microsoft keys enrolled) are generated at install: QEMU
+  # ships the secure x86 firmware but only a blank vars template
+  depends_on "virt-firmware" => :build
   depends_on xcode: ["16.0", :build] # the engine is a Swift package
   depends_on :macos
 
@@ -51,8 +55,15 @@ class QemuHvdbt < Formula
   # Source/HybridHypervisor from nfzerox/VirtualIntelMacOnAppleSilicon, with the
   # changes this build needs; see https://git.brad-x.com/brad/HybridHypervisor
   resource "engine" do
-    url "https://git.brad-x.com/brad/HybridHypervisor/archive/hvdbt-2026.12.01.tar.gz"
-    sha256 "2bebf269fb68d0fd656974f518975ab1e323ca9069c3ea3355a0f218514a9e99"
+    url "https://git.brad-x.com/brad/HybridHypervisor/archive/hvdbt-2026.12.04.tar.gz"
+    sha256 "3ded61174cbe420dae913ff0201fc320ff412ad6c5149512c510ab39aa54e674"
+  end
+
+  # QEMU's configure needs the wheel module to install its own Python package;
+  # 0.45.1 is the last release without dependencies
+  resource "wheel" do
+    url "https://files.pythonhosted.org/packages/0b/2c/87f3254fd8ffd29e4c02732eee68a83a1d3c346ae39bc6822dcbcb697f2b/wheel-0.45.1-py3-none-any.whl", using: :nounzip
+    sha256 "708e7481cc80179af0e556bbf0cc00b8444c7321e2700b8d8580231d13017248"
   end
 
   # The hand-off interface between TCG and the engine, and the x86 glue that drives it
@@ -91,13 +102,39 @@ class QemuHvdbt < Formula
     sha256 "be051951fec01149c96fb60c78347aa9bcfa26790abd3ad76f713010802d8b20"
   end
 
-  def install
-    ENV["LIBTOOL"] = "glibtool"
+  # lseek(SEEK_DATA) on an HFS/APFS-compressed file can fail with ENXIO, and
+  # file-posix then reads it as all holes (pflash firmware comes up as zeros).
+  # Upstream fix, as carried by MacPorts' qemu port (QEMU issue #3124).
+  patch do
+    url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/qemu-block-file-posix-compressed.patch"
+    sha256 "6052698cca6762d4c77047dfa3e2b56b819a9d91b87ee2f9056b0922c09a00ec"
+  end
 
+  # Cocoa: scaled dirty-rect redraws smear around a guest-drawn cursor
+  patch do
+    url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/qemu-cocoa-dirty-rect-clip.patch"
+    sha256 "b6c59450732804869054dbd5f6fec9f9b941503859bb7171633f3678b72358a5"
+  end
+
+  # From UTM's QEMU: CoreAudio jitter buffer, HDA pacing, USB and EDID fixes,
+  # PowerMac DMA fixes, the Screamer sound chip, virtio-ramfb
+  patch do
+    url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/qemu-utm-extras.patch"
+    sha256 "db98ff17c26e57a3c13a89b427d97e515e23f28efb465b5ea08ed9131afe0094"
+  end
+
+  # -accel hvf,ipa-granule-size=0x1000 (arm64 guests: Venus blob mappings)
+  patch do
+    url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/qemu-hvf-ipa-granule.patch"
+    sha256 "3c5b4d2054a6d77343d8dadd134aa53399d83543d4c89e40334f1b20110c08d6"
+  end
+
+  def install
     # Remove wheels unless explicitly permitted. Currently this:
     # * removes `meson` so that brew `meson` is always used
     # * keeps `pycotap` and `qemu_qmp` which are pure-python "none-any" wheels (allowed in homebrew/core)
     rm(Dir["python/wheels/*"] - Dir["python/wheels/{pycotap,qemu_qmp}-*-none-any.whl"])
+    resource("wheel").stage buildpath/"python/wheels"
 
     engine = buildpath/"hvdbt-engine"
     resource("engine").stage engine
@@ -106,10 +143,15 @@ class QemuHvdbt < Formula
                                  "swift_flags=(--disable-sandbox --build-system native"
     system engine/"build.sh", "release", "--library-only"
 
+    # Only for QEMU: SwiftPM also reads LIBTOOL, and archives the engine with
+    # Apple's libtool options, which GNU libtool rejects
+    ENV["LIBTOOL"] = "glibtool"
+
     args = %W[
       --prefix=#{prefix}
       --cc=#{ENV.cc}
       --host-cc=#{ENV.cc}
+      --python=#{formula_opt_bin("python@3.15")}/python3.15
       --disable-bsd-user
       --disable-download
       --disable-guest-agent
@@ -142,6 +184,15 @@ class QemuHvdbt < Formula
 
     system "./configure", *args
     system "make", "V=1", "install"
+
+    # edk2-i386-secure-vars.fd for edk2-x86_64-secure-code.fd: the blank
+    # template with Secure Boot on and the Red Hat PK plus Microsoft's KEK and
+    # db certificates enrolled (as Fedora's OVMF_VARS.secboot.fd), so Windows 11
+    # and signed Linux boot with Secure Boot enforced. qemuctl --secure_boot
+    # picks the pair from this directory.
+    system formula_opt_bin("virt-firmware")/"virt-fw-vars",
+           "--input", share/"qemu/edk2-i386-vars.fd", "--enroll-redhat", "--secure-boot",
+           "--output", share/"qemu/edk2-i386-secure-vars.fd"
   end
 
   test do
@@ -162,6 +213,7 @@ class QemuHvdbt < Formula
 
     resource("homebrew-test-image").stage testpath
     assert_match "file format: raw", shell_output("#{bin}/qemu-img info FLOPPY.img")
+    assert_path_exists share/"qemu/edk2-i386-secure-vars.fd"
 
     # The engine needs the hypervisor entitlement on qemu-system-x86_64, and the
     # signature mustn't have been clobbered

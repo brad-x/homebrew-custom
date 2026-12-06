@@ -4,6 +4,7 @@ class QemuUtmAT10 < Formula
   url "https://github.com/utmapp/qemu/releases/download/v10.0.12-utm/qemu-10.0.12-utm.tar.xz"
   sha256 "7c9605290b34152debb842e965a55d2e4fbba4793e536ab677b4027e5dc0ba1a"
   license "GPL-2.0-only"
+  revision 1
   head "https://github.com/utmapp/qemu.git", branch: "utm-edition"
 
   depends_on "libtool" => :build
@@ -53,16 +54,37 @@ class QemuUtmAT10 < Formula
 
   fails_with gcc: "5"
 
-  # patches/qemu-10.0.12-utm.patch from UTM (v5.0.8), applied on top of the release tarball
+  # patches/qemu-10.0.12-utm.patch from UTM (master 3d4b8d8c, after v5.0.9), applied on top
+  # of the release tarball the same way UTM's build does
   patch do
     url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-utm/qemu-10.0.12-utm.diff"
-    sha256 "46c457b8865833f56ffe3ebcf525a6820e32b594c6859d97207b230a4d08424f"
+    sha256 "b3d9931d6099a034031a81bdd9de09d711b18525d648201f348306516acb6002"
   end
 
   # UTM's Metal SPICE display needs OpenGL (libepoxy), which this build doesn't use
   patch do
     url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-utm/qemu-10.0.12-metal-requires-opengl.diff"
     sha256 "f3e7aadddae5a671bfa47a4d5455bf3af9b60457e5020e4b24d58e272ad33395"
+  end
+
+  # lseek(SEEK_DATA) on an HFS/APFS-compressed file can fail with ENXIO, and
+  # file-posix then reads it as all holes (pflash firmware comes up as zeros).
+  # Upstream fix, as carried by MacPorts' qemu port (QEMU issue #3124).
+  patch do
+    url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-utm/qemu-10.0.12-block-file-posix-compressed.diff"
+    sha256 "6052698cca6762d4c77047dfa3e2b56b819a9d91b87ee2f9056b0922c09a00ec"
+  end
+
+  # Cocoa: scaled dirty-rect redraws smear around a guest-drawn cursor
+  patch do
+    url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-utm/qemu-10.0.12-cocoa-dirty-rect-clip.diff"
+    sha256 "92416f0259ed18cea42b823bb58b5ada7179584442272e595afbe6205619ca6c"
+  end
+
+  # Cocoa: -display cocoa,retina=off shows a guest pixel as one point
+  patch do
+    url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-utm/qemu-10.0.12-cocoa-retina-option.diff"
+    sha256 "514680beb2579b2c180a3cd9c06ee38a15574b88a36e0d834cd852ec495aafe2"
   end
 
   def install
@@ -107,6 +129,17 @@ class QemuUtmAT10 < Formula
 
     system "./configure", *args
     system "make", "V=1", "install"
+
+    # UTM's release tarballs ship the EDK2 NVRAM templates (edk2-*-vars.fd) as
+    # qcow2 images, but QEMU's firmware descriptors (share/qemu/firmware/*.json)
+    # declare them raw, and tools that copy a template for a new VM (qemuctl,
+    # libvirt) need raw: a qcow2 copy is rejected as pflash ("invalid size").
+    Dir[share/"qemu/edk2-*-vars.fd"].each do |vars|
+      next if File.binread(vars, 4) != "QFI\xFB".b
+
+      system bin/"qemu-img", "convert", "-f", "qcow2", "-O", "raw", vars, "#{vars}.raw"
+      mv "#{vars}.raw", vars
+    end
   end
 
   test do
@@ -127,6 +160,7 @@ class QemuUtmAT10 < Formula
 
     resource("homebrew-test-image").stage testpath
     assert_match "file format: raw", shell_output("#{bin}/qemu-img info FLOPPY.img")
+    assert_match "file format: raw", shell_output("#{bin}/qemu-img info #{share}/qemu/edk2-i386-vars.fd")
 
     # On macOS, verify that we haven't clobbered the signature on the qemu-system-x86_64 binary
     if OS.mac?
