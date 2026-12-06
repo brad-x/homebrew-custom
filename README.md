@@ -7,21 +7,32 @@ qemuctl, vmctl) and a few odds and ends.
 
 ```sh
 brew tap brad-x/custom
+brew trust brad-x/custom
 brew install brad-x/custom/<formula>
 ```
 
-Or in one step, without tapping first:
+Since Homebrew 6.0, third-party taps must be trusted before brew will load
+their formulae; until then commands that need them fail. `brew trust
+brad-x/custom` trusts the whole tap, including formulae added later. To trust
+only what you install instead, trust each formula by its full name, including
+any dependencies from this tap (vmctl needs qemuctl and vmnet-helper, for
+example):
 
 ```sh
-brew install brad-x/custom/vmctl
+brew trust --formula brad-x/custom/vmctl
 ```
+
+Undo either with `brew untrust brad-x/custom` or
+`brew untrust --formula brad-x/custom/<formula>`. See
+[Tap Trust](https://docs.brew.sh/Tap-Trust) in Homebrew's docs.
 
 Use the full `brad-x/custom/` name for formulae that share a name with one in
 Homebrew core (`qemu`, `qemu@7`, `dmidecode`, `sshpass`), otherwise brew picks
 the core one.
 
 Update with `brew update && brew upgrade`. Remove the tap with
-`brew untap brad-x/custom` after uninstalling its formulae.
+`brew untrust brad-x/custom` and `brew untap brad-x/custom` after uninstalling
+its formulae.
 
 ## Formulae
 
