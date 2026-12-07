@@ -4,7 +4,7 @@ class QemuHvdbt < Formula
   url "https://download.qemu.org/qemu-11.1.4.tar.xz"
   sha256 "2ec793f6eb71425797906837e05f7539df2ba580810d5bcfcbb06f2dc9b07458"
   license "GPL-2.0-only"
-  revision 5
+  revision 6
 
   livecheck do
     url "https://www.qemu.org/download/"
@@ -94,7 +94,7 @@ class QemuHvdbt < Formula
 
   patch do
     url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/0006-target-i386-add-the-hvdbt-hybrid-engine-glue.patch"
-    sha256 "3b5616f8cfc425048a31b501142a9a69e4e0435419e84f90e24cbf908956b1c9"
+    sha256 "3df308e19b5289045e6f0bbda9b994ddb7fc92848c504787174eeb70e995cfa4"
   end
 
   patch do
