@@ -4,7 +4,7 @@ class QemuHvdbt < Formula
   url "https://download.qemu.org/qemu-11.1.4.tar.xz"
   sha256 "2ec793f6eb71425797906837e05f7539df2ba580810d5bcfcbb06f2dc9b07458"
   license "GPL-2.0-only"
-  revision 3
+  revision 4
 
   livecheck do
     url "https://www.qemu.org/download/"
@@ -114,6 +114,12 @@ class QemuHvdbt < Formula
   patch do
     url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/qemu-cocoa-dirty-rect-clip.patch"
     sha256 "b6c59450732804869054dbd5f6fec9f9b941503859bb7171633f3678b72358a5"
+  end
+
+  # Cocoa: events during exit (the AOT cache save) used the freed keyboard state
+  patch do
+    url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/qemu-cocoa-exit-kbd.patch"
+    sha256 "f3e7c1e51e4ed07bee49fb59fb6709df338d3bacbe98ac146295605296fa1b01"
   end
 
   # From UTM's QEMU: CoreAudio jitter buffer, HDA pacing, USB and EDID fixes,
