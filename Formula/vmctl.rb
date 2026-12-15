@@ -65,7 +65,10 @@ class Vmctl < Formula
       without use. Point docker at it with: docker context use vmctl
 
       The docker command line tools aren't installed with vmctl:
-        brew install docker docker-compose docker-buildx
+        brew install docker docker-compose docker-buildx docker-credential-helper
+      Coming from OrbStack or Docker Desktop? Their ~/.docker/config.json keeps
+      logins in the keychain (credsStore: osxkeychain), which needs
+      docker-credential-helper.
     EOS
   end
 
