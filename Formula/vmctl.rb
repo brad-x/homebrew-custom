@@ -2,9 +2,8 @@ class Vmctl < Formula
   desc "Mac app and CLI for Virtualization.framework and QEMU VMs"
   homepage "https://git.brad-x.com/brad/vmctl"
   url "https://git.brad-x.com/brad/vmctl.git",
-      revision: "270e5e21ae4b8d07b499dc4697c33cdc50663be7"
-  version "0.1.20261209"
-  revision 2
+      revision: "a541a10fc6df2c4f89c579e03b25a1f84d64dfbc"
+  version "0.1.20261215"
   license :cannot_represent
 
   depends_on xcode: ["16.0", :build]
@@ -58,6 +57,14 @@ class Vmctl < Formula
     <<~EOS
       The app is installed in #{opt_prefix}/vmctl.app. To put it in Applications:
         ln -sf #{opt_prefix}/vmctl.app /Applications/vmctl.app
+
+      vmctl can run a Docker host (Alpine Linux with dockerd). Create it in the
+      app (+ > Docker Host) or with: vmctl create Docker --docker
+      It starts when a docker command connects to it and stops after 15 minutes
+      without use. Point docker at it with: docker context use vmctl
+
+      The docker command line tools aren't installed with vmctl:
+        brew install docker docker-compose docker-buildx
     EOS
   end
 
