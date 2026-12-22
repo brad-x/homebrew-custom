@@ -4,8 +4,8 @@ class Qemuctl < Formula
   desc "QEMU VM manager: CLI and TUI"
   homepage "https://git.brad-x.com/brad/qemuctl"
   url "https://git.brad-x.com/brad/qemuctl.git",
-      revision: "ef3c3833d022087d6207502cd51c564c2ae67e37"
-  version "0.1.20261209"
+      revision: "a8cfb4656bc08cf9d08605c75f37e86024661867"
+  version "0.1.20261222"
   license :cannot_represent
 
   depends_on "libyaml"
