@@ -4,6 +4,7 @@ class QemuHvdbt < Formula
   url "https://download.qemu.org/qemu-11.2.0.tar.xz"
   sha256 "baae6eac4a6dbeffaff194e23f0fe7f72514480071bb2d0f0e9b70c3b4aaded5"
   license "GPL-2.0-only"
+  revision 1
 
   livecheck do
     url "https://www.qemu.org/download/"
@@ -51,11 +52,11 @@ class QemuHvdbt < Formula
 
   conflicts_with "qemu", because: "both install the same binaries"
 
-  # Source/HybridHypervisor from nfzerox/VirtualIntelMacOnAppleSilicon, with the
+  # Source/HybridHypervisor from AotianNeo/VirtualIntelMacOnAppleSilicon, with the
   # changes this build needs; see https://git.brad-x.com/brad/HybridHypervisor
   resource "engine" do
-    url "https://git.brad-x.com/brad/HybridHypervisor/archive/hvdbt-2026.12.25.1.tar.gz"
-    sha256 "77010bd124a6b50613434557bab6917d3202e3849855c12bebaba116f67fe8b0"
+    url "https://git.brad-x.com/brad/HybridHypervisor/archive/hvdbt-2026.12.25.2.tar.gz"
+    sha256 "11149825833924fb39104318a9c8a311dd9c08724f8154668428cd097d34ecbb"
   end
 
   # QEMU's configure needs the wheel module to install its own Python package;
@@ -86,12 +87,12 @@ class QemuHvdbt < Formula
 
   patch do
     url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/0003-accel-tcg-add-a-hand-off-interface-for-an-external-C.patch"
-    sha256 "dcaece6464d2a91d34735abb313efd3e47e23c1d076d3a735e679b13edbca8e8"
+    sha256 "43cb63ecf40241caba44e54d9a696af18ea1520f54cdc28cdc942c9a6447f332"
   end
 
   patch do
     url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/0004-target-i386-hw-intc-apic-hook-the-x86-hand-off-point.patch"
-    sha256 "0541eb5606016fdd37761f7680aa959195ef394a8cdd4b49ff52e4fb90c32119"
+    sha256 "1e0e8241770c6cc6a157d8c4d2e24f6b316876b29017f14abe9b74ef87ef3676"
   end
 
   patch do
@@ -101,7 +102,7 @@ class QemuHvdbt < Formula
 
   patch do
     url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/0006-target-i386-add-the-hvdbt-hybrid-engine-glue.patch"
-    sha256 "6c2ff846617c0a6d3d96d503764c3d31f5ac1ec2e6477b2f9c7b88cea21bb029"
+    sha256 "23c223ac3436bb478765b8626a9a5bca032bfedf7cfcc1e2ef9541439aefc37f"
   end
 
   patch do
