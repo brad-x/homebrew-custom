@@ -55,8 +55,8 @@ class QemuHvdbt < Formula
   # Source/HybridHypervisor from nfzerox/VirtualIntelMacOnAppleSilicon, with the
   # changes this build needs; see https://git.brad-x.com/brad/HybridHypervisor
   resource "engine" do
-    url "https://git.brad-x.com/brad/HybridHypervisor/archive/hvdbt-2026.12.24.tar.gz"
-    sha256 "f2d13be295ee04bf1b99ba47c801c9fe5ae9d0900d5c1f45bab1e1f05396537d"
+    url "https://git.brad-x.com/brad/HybridHypervisor/archive/hvdbt-2026.12.25.tar.gz"
+    sha256 "f25f1732530d92f50d029ee3c0a880f03dfe382a185075bb0e5ba787d93ec960"
   end
 
   # QEMU's configure needs the wheel module to install its own Python package;
