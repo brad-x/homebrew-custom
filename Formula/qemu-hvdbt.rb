@@ -1,10 +1,9 @@
 class QemuHvdbt < Formula
   desc "Generic machine emulator, with the HybridHypervisor x86 engine"
   homepage "https://www.qemu.org/"
-  url "https://download.qemu.org/qemu-11.1.4.tar.xz"
-  sha256 "2ec793f6eb71425797906837e05f7539df2ba580810d5bcfcbb06f2dc9b07458"
+  url "https://download.qemu.org/qemu-11.2.0.tar.xz"
+  sha256 "baae6eac4a6dbeffaff194e23f0fe7f72514480071bb2d0f0e9b70c3b4aaded5"
   license "GPL-2.0-only"
-  revision 8
 
   livecheck do
     url "https://www.qemu.org/download/"
@@ -66,40 +65,48 @@ class QemuHvdbt < Formula
     sha256 "708e7481cc80179af0e556bbf0cc00b8444c7321e2700b8d8580231d13017248"
   end
 
+  # QEMU 11.2 dropped the 32-bit x86 firmware, and the blank x86 vars template
+  # with it, although its own firmware descriptors still name the template for
+  # the 64-bit firmware. This is the one from 11.1.4 (same layout).
+  resource "edk2-i386-vars" do
+    url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/edk2-i386-vars.fd.bz2", using: :nounzip
+    sha256 "83470f393b9a200838b2292a65ca5708a109005d65a6422f3fa23cb21c8179b9"
+  end
+
   # The hand-off interface between TCG and the engine, and the x86 glue that drives it
   patch do
     url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/0001-util-bitmap-add-bitmap_count_and_clear_atomic.patch"
-    sha256 "bf4da09484a91ecc7753aa7de2a1e037cf7a7dacb346ecdf540c1fce189bfbc5"
+    sha256 "b02c554c62d63123f6ff8a0d491202a0d36ba9fe2a10b0ea0b840c80a76c92c4"
   end
 
   patch do
     url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/0002-system-add-helpers-for-an-execution-loop-outside-TCG.patch"
-    sha256 "6b7e4528eda7abbd239fda2617d89bd71e6c5095b6d5f8d82a5d92e54683d668"
+    sha256 "f26d198120717181151ed7ef556304476d5f9e135eee93a05919f3f0637872b1"
   end
 
   patch do
     url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/0003-accel-tcg-add-a-hand-off-interface-for-an-external-C.patch"
-    sha256 "8f3fd1fdf36580f94d746101a6ed683c9296f9bd304e3110962cf36d367ed03b"
+    sha256 "dcaece6464d2a91d34735abb313efd3e47e23c1d076d3a735e679b13edbca8e8"
   end
 
   patch do
     url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/0004-target-i386-hw-intc-apic-hook-the-x86-hand-off-point.patch"
-    sha256 "85bbf0e4884b081dc872d6854dd80b94bb1aa6f014bddca2ecec331c2f2fb940"
+    sha256 "0541eb5606016fdd37761f7680aa959195ef394a8cdd4b49ff52e4fb90c32119"
   end
 
   patch do
     url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/0005-meson-add-the-hvdbt_engine-option.patch"
-    sha256 "37763614cff2822437c1d2a4563ca3377091ded58b4a35459b6980f1aeb36ec1"
+    sha256 "c5412ec91e92be9716a1fbaf8f8f324515f24e51c6e2ff35f10559632ef08494"
   end
 
   patch do
     url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/0006-target-i386-add-the-hvdbt-hybrid-engine-glue.patch"
-    sha256 "3df308e19b5289045e6f0bbda9b994ddb7fc92848c504787174eeb70e995cfa4"
+    sha256 "6c2ff846617c0a6d3d96d503764c3d31f5ac1ec2e6477b2f9c7b88cea21bb029"
   end
 
   patch do
     url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/0007-target-i386-support-PCID-under-TCG.patch"
-    sha256 "be051951fec01149c96fb60c78347aa9bcfa26790abd3ad76f713010802d8b20"
+    sha256 "1a519f961c49a182e3ffb6e7ad2c28932b2d8b7cc10a8148d3208cfeac99d1f4"
   end
 
   # lseek(SEEK_DATA) on an HFS/APFS-compressed file can fail with ENXIO, and
@@ -107,32 +114,33 @@ class QemuHvdbt < Formula
   # Upstream fix, as carried by MacPorts' qemu port (QEMU issue #3124).
   patch do
     url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/qemu-block-file-posix-compressed.patch"
-    sha256 "6052698cca6762d4c77047dfa3e2b56b819a9d91b87ee2f9056b0922c09a00ec"
+    sha256 "1c6d050635e0fe21c093b082c6f216db0681e95631b9f1467c39ada6d7fa94a4"
   end
 
   # Cocoa: scaled dirty-rect redraws smear around a guest-drawn cursor
   patch do
     url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/qemu-cocoa-dirty-rect-clip.patch"
-    sha256 "b6c59450732804869054dbd5f6fec9f9b941503859bb7171633f3678b72358a5"
+    sha256 "5185be0601c310d1bdfe5c0dc28485ad3a04da4732ecf913da5da2016e5069be"
   end
 
   # Cocoa: events during exit (the AOT cache save) used the freed keyboard state
   patch do
     url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/qemu-cocoa-exit-kbd.patch"
-    sha256 "f3e7c1e51e4ed07bee49fb59fb6709df338d3bacbe98ac146295605296fa1b01"
+    sha256 "13561d731ffa2bc131b632f06eeec563ac61361d0f618853008296ee3d65e31b"
   end
 
   # From UTM's QEMU: CoreAudio jitter buffer, HDA pacing, USB and EDID fixes,
-  # PowerMac DMA fixes, the Screamer sound chip, virtio-ramfb
+  # PowerMac DMA and reset fixes, the Screamer sound chip, virtio-ramfb,
+  # virtio-gpu queue and snapshot fixes
   patch do
     url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/qemu-utm-extras.patch"
-    sha256 "db98ff17c26e57a3c13a89b427d97e515e23f28efb465b5ea08ed9131afe0094"
+    sha256 "da2890ea7970b32f2d61fc5e9d9ae221b36f24cc9a0edad35d93ef562cbe0824"
   end
 
   # -accel hvf,ipa-granule-size=0x1000 (arm64 guests: Venus blob mappings)
   patch do
     url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/qemu-hvf-ipa-granule.patch"
-    sha256 "3c5b4d2054a6d77343d8dadd134aa53399d83543d4c89e40334f1b20110c08d6"
+    sha256 "e3f81270d52c1b73d663b4a84b2e42c10c4fca3a396ebfcb337ac8683b833d6b"
   end
 
   def install
@@ -191,6 +199,12 @@ class QemuHvdbt < Formula
     system "./configure", *args
     system "make", "V=1", "install"
 
+    resource("edk2-i386-vars").stage do
+      (share/"qemu/edk2-i386-vars.fd").binwrite Utils.safe_popen_read("/usr/bin/bunzip2", "-c", "edk2-i386-vars.fd.bz2")
+    end
+    # The ARM template's name before 11.2; qemuctl looks for it
+    (share/"qemu").install_symlink share/"qemu/edk2-aarch64-vars.fd" => "edk2-arm-vars.fd"
+
     # edk2-i386-secure-vars.fd for edk2-x86_64-secure-code.fd: the blank
     # template with Secure Boot on and the Red Hat PK plus Microsoft's KEK and
     # db certificates enrolled (as Fedora's OVMF_VARS.secboot.fd), so Windows 11
@@ -220,6 +234,7 @@ class QemuHvdbt < Formula
     resource("homebrew-test-image").stage testpath
     assert_match "file format: raw", shell_output("#{bin}/qemu-img info FLOPPY.img")
     assert_path_exists share/"qemu/edk2-i386-secure-vars.fd"
+    assert_path_exists share/"qemu/edk2-arm-vars.fd"
 
     # The engine needs the hypervisor entitlement on qemu-system-x86_64, and the
     # signature mustn't have been clobbered
