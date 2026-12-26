@@ -4,7 +4,7 @@ class QemuHvdbt < Formula
   url "https://download.qemu.org/qemu-11.2.0.tar.xz"
   sha256 "baae6eac4a6dbeffaff194e23f0fe7f72514480071bb2d0f0e9b70c3b4aaded5"
   license "GPL-2.0-only"
-  revision 1
+  revision 2
 
   livecheck do
     url "https://www.qemu.org/download/"
@@ -55,8 +55,8 @@ class QemuHvdbt < Formula
   # Source/HybridHypervisor from AotianNeo/VirtualIntelMacOnAppleSilicon, with the
   # changes this build needs; see https://git.brad-x.com/brad/HybridHypervisor
   resource "engine" do
-    url "https://git.brad-x.com/brad/HybridHypervisor/archive/hvdbt-2026.12.25.2.tar.gz"
-    sha256 "11149825833924fb39104318a9c8a311dd9c08724f8154668428cd097d34ecbb"
+    url "https://git.brad-x.com/brad/HybridHypervisor/archive/hvdbt-2026.12.26.tar.gz"
+    sha256 "74b29bac645e63f13437ce31136463b1efb8358d7e246da35856f6ea1134afb4"
   end
 
   # QEMU's configure needs the wheel module to install its own Python package;
@@ -87,7 +87,7 @@ class QemuHvdbt < Formula
 
   patch do
     url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/0003-accel-tcg-add-a-hand-off-interface-for-an-external-C.patch"
-    sha256 "43cb63ecf40241caba44e54d9a696af18ea1520f54cdc28cdc942c9a6447f332"
+    sha256 "687819959939a497a4f165c7a0f3f41811d504f1b8b520ccd4eebc21c32fbeff"
   end
 
   patch do
@@ -102,7 +102,7 @@ class QemuHvdbt < Formula
 
   patch do
     url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/0006-target-i386-add-the-hvdbt-hybrid-engine-glue.patch"
-    sha256 "23c223ac3436bb478765b8626a9a5bca032bfedf7cfcc1e2ef9541439aefc37f"
+    sha256 "8c580916be00e3e2c851ebae7c2d31b0fe79d19d6b76e21303be0f66d3e8e27f"
   end
 
   patch do
