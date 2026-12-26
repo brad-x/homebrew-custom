@@ -2,8 +2,8 @@ class Vmctl < Formula
   desc "Mac app and CLI for Virtualization.framework and QEMU VMs"
   homepage "https://git.brad-x.com/brad/vmctl"
   url "https://git.brad-x.com/brad/vmctl.git",
-      revision: "ac54147dd193d0da65b617f0a8b95d99c8b3412b"
-  version "0.1.20261221"
+      revision: "1773142e96f0764e74859c79e03cfff9c25e7e3a"
+  version "0.1.20261226"
   license :cannot_represent
 
   depends_on xcode: ["16.0", :build]
