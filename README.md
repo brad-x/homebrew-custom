@@ -1,7 +1,7 @@
 # homebrew-custom
 
 A personal [Homebrew](https://brew.sh) tap: VM tooling for macOS (QEMU builds,
-qemuctl, vmctl) and a few odds and ends.
+vmctl) and a few odds and ends.
 
 ## Using the tap
 
@@ -15,8 +15,7 @@ Since Homebrew 6.0, third-party taps must be trusted before brew will load
 their formulae; until then commands that need them fail. `brew trust
 brad-x/custom` trusts the whole tap, including formulae added later. To trust
 only what you install instead, trust each formula by its full name, including
-any dependencies from this tap (vmctl needs qemuctl and vmnet-helper, for
-example):
+any dependencies from this tap (vmctl needs vmnet-helper, for example):
 
 ```sh
 brew trust --formula brad-x/custom/vmctl
@@ -41,7 +40,7 @@ its formulae.
 | Formula | What it is |
 | --- | --- |
 | `vmctl` | Mac app and CLI for Virtualization.framework and QEMU VMs |
-| `qemuctl` | QEMU VM manager, CLI and TUI (vmctl uses it for QEMU VMs) |
+| `qemuctl` | Retired: use `vmctl`, which runs the same VMs |
 | `vmnet-helper` | vmnet.framework networking for VMs without running them as root |
 | `virt-firmware` | Tools for VM firmware (edk2 varstores, Secure Boot keys) |
 | `qemu-hvdbt` | QEMU 11.2 with the HybridHypervisor x86 engine: x86 guests on Apple silicon (arm64 only; conflicts with `qemu`) |
@@ -55,14 +54,14 @@ A typical VM setup:
 
 ```sh
 brew install brad-x/custom/qemu-hvdbt   # or brad-x/custom/qemu-utm@10, or qemu
-brew install brad-x/custom/vmctl        # pulls in qemuctl, vmnet-helper, …
+brew install brad-x/custom/vmctl        # pulls in vmnet-helper, swtpm, …
 ln -sf "$(brew --prefix vmctl)/vmctl.app" /Applications/vmctl.app
 ```
 
-qemuctl runs whichever QEMU is on your `PATH`, so install one of the QEMU
+For QEMU VMs, vmctl runs whichever QEMU is on your `PATH`, so install one of the QEMU
 formulae alongside it.
 
-On macOS 15 and earlier, `vmnet-helper` needs root: qemuctl and vmctl start it
+On macOS 15 and earlier, `vmnet-helper` needs root: vmctl starts it
 with `sudo -n`, so add a passwordless sudo rule for it (the exact line is in
 `brew info brad-x/custom/vmnet-helper`). On macOS 26 and later this isn't needed.
 

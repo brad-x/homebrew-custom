@@ -2,14 +2,14 @@ class Vmctl < Formula
   desc "Mac app and CLI for Virtualization.framework and QEMU VMs"
   homepage "https://git.brad-x.com/brad/vmctl"
   url "https://git.brad-x.com/brad/vmctl.git",
-      revision: "1773142e96f0764e74859c79e03cfff9c25e7e3a"
-  version "0.1.20261226"
+      revision: "74db878ac9e8445c609424af1e69e7e10251da09"
+  version "0.1.20261227"
   license :cannot_represent
 
   depends_on xcode: ["16.0", :build]
   depends_on :macos
-  depends_on "qemuctl"
-  depends_on "vmnet-helper"
+  depends_on "swtpm" # TPMs of QEMU VMs
+  depends_on "vmnet-helper" # networks of all VMs
 
   def install
     # SwiftPM's caches stay in the build directory. Its own sandbox (manifest
@@ -57,6 +57,10 @@ class Vmctl < Formula
     <<~EOS
       The app is installed in #{opt_prefix}/vmctl.app. To put it in Applications:
         ln -sf #{opt_prefix}/vmctl.app /Applications/vmctl.app
+
+      For QEMU VMs, install one of qemu, brad-x/custom/qemu-hvdbt (x86 guests
+      through the HybridHypervisor engine on Apple silicon) or
+      brad-x/custom/qemu-utm@10.
 
       vmctl can run a Docker host (Alpine Linux with dockerd). Create it in the
       app (+ > Docker Host) or with: vmctl create Docker --docker

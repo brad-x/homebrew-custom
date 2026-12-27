@@ -28,7 +28,7 @@ class VmnetHelper < Formula
     <<~EOS
       On macOS 26 and later vmnet-helper runs as your user; no sudo rule is needed.
 
-      On macOS 15 and earlier it needs root. qemuctl and vmctl start it with
+      On macOS 15 and earlier it needs root. vmctl starts it with
       sudo -n, so allow it without a password, e.g. in /etc/sudoers.d/vmnet-helper
       (edit with sudo visudo -f /etc/sudoers.d/vmnet-helper):
         %staff ALL = (root) NOPASSWD: #{opt_bin}/vmnet-helper
