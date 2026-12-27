@@ -203,13 +203,13 @@ class QemuHvdbt < Formula
     resource("edk2-i386-vars").stage do
       (share/"qemu/edk2-i386-vars.fd").binwrite Utils.safe_popen_read("/usr/bin/bunzip2", "-c", "edk2-i386-vars.fd.bz2")
     end
-    # The ARM template's name before 11.2; qemuctl looks for it
+    # The ARM template's name before 11.2; vmctl looks for it
     (share/"qemu").install_symlink share/"qemu/edk2-aarch64-vars.fd" => "edk2-arm-vars.fd"
 
     # edk2-i386-secure-vars.fd for edk2-x86_64-secure-code.fd: the blank
     # template with Secure Boot on and the Red Hat PK plus Microsoft's KEK and
     # db certificates enrolled (as Fedora's OVMF_VARS.secboot.fd), so Windows 11
-    # and signed Linux boot with Secure Boot enforced. qemuctl --secure_boot
+    # and signed Linux boot with Secure Boot enforced. vmctl --secure-boot
     # picks the pair from this directory.
     system formula_opt_bin("virt-firmware")/"virt-fw-vars",
            "--input", share/"qemu/edk2-i386-vars.fd", "--enroll-redhat", "--secure-boot",

@@ -132,7 +132,7 @@ class QemuUtmAT10 < Formula
 
     # UTM's release tarballs ship the EDK2 NVRAM templates (edk2-*-vars.fd) as
     # qcow2 images, but QEMU's firmware descriptors (share/qemu/firmware/*.json)
-    # declare them raw, and tools that copy a template for a new VM (qemuctl,
+    # declare them raw, and tools that copy a template for a new VM (vmctl,
     # libvirt) need raw: a qcow2 copy is rejected as pflash ("invalid size").
     Dir[share/"qemu/edk2-*-vars.fd"].each do |vars|
       next if File.binread(vars, 4) != "QFI\xFB".b
