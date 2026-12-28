@@ -9,16 +9,17 @@ vmctl) and a few odds and ends.
 brew tap brad-x/custom
 brew trust brad-x/custom
 brew install brad-x/custom/<formula>
+brew install --cask brad-x/custom/<cask>
 ```
 
 Since Homebrew 6.0, third-party taps must be trusted before brew will load
 their formulae; until then commands that need them fail. `brew trust
 brad-x/custom` trusts the whole tap, including formulae added later. To trust
 only what you install instead, trust each formula by its full name, including
-any dependencies from this tap (vmctl needs vmnet-helper, for example):
+any dependencies from this tap (`qemu-hvdbt` needs `spice-server`, for example):
 
 ```sh
-brew trust --formula brad-x/custom/vmctl
+brew trust --formula brad-x/custom/qemu-hvdbt
 ```
 
 Undo either with `brew untrust brad-x/custom` or
@@ -39,8 +40,7 @@ its formulae.
 
 | Formula | What it is |
 | --- | --- |
-| `vmctl` | Mac app and CLI for Virtualization.framework and QEMU VMs |
-| `qemuctl` | Retired: use `vmctl`, which runs the same VMs |
+| `qemuctl` | Retired: use the cask `vmctl-app`, which runs the same VMs |
 | `vmnet-helper` | vmnet.framework networking for VMs without running them as root |
 | `virt-firmware` | Tools for VM firmware (edk2 varstores, Secure Boot keys) |
 | `qemu-hvdbt` | QEMU 11.2 for Apple silicon and Intel, with vmctl's own window and, on Apple silicon, the HybridHypervisor x86 engine (conflicts with `qemu`) |
@@ -50,34 +50,25 @@ its formulae.
 | `spice-server` | SPICE remote display server, used by the QEMU builds |
 | `nbd` | Network Block Device tools |
 
-### vmctl with everything in it
+### vmctl
 
-The cask `vmctl-app` installs the released app with its own QEMU, for macOS 26
-or later on Apple silicon and Intel. Nothing is built and no formula is needed:
+The cask `vmctl-app` installs [vmctl](https://git.brad-x.com/brad/vmctl), the
+Mac app and command line tool for Virtualization.framework and QEMU VMs. It
+brings its own QEMU, and runs on macOS 26 or later, on Apple silicon and Intel:
 
 ```sh
 brew install --cask brad-x/custom/vmctl-app
 ```
 
-It runs vmctl's installer, which asks for your password. Use either the cask or
-the `vmctl` formula, not both: each has a `vmctl` command.
+It runs vmctl's installer, which asks for your password.
 
-### vmctl and QEMU from formulae
-
-A typical VM setup:
+The cask replaces the `vmctl` formula. If you have the formula, remove it first;
+your VMs in `~/.vmctl` stay:
 
 ```sh
-brew install brad-x/custom/qemu-hvdbt   # or brad-x/custom/qemu-utm@10, or qemu
-brew install brad-x/custom/vmctl        # pulls in vmnet-helper, swtpm, …
-ln -sf "$(brew --prefix vmctl)/vmctl.app" /Applications/vmctl.app
+brew uninstall --formula vmctl
+rm /Applications/vmctl.app      # only if it's the link to the formula's app
 ```
-
-For QEMU VMs, vmctl runs whichever QEMU is on your `PATH`, so install one of the QEMU
-formulae alongside it.
-
-On macOS 15 and earlier, `vmnet-helper` needs root: vmctl starts it
-with `sudo -n`, so add a passwordless sudo rule for it (the exact line is in
-`brew info brad-x/custom/vmnet-helper`). On macOS 26 and later this isn't needed.
 
 ### Other
 

@@ -9,7 +9,7 @@ class Qemuctl < Formula
   license :cannot_represent
 
   # vmctl runs the same VMs in ~/.vmctl; see qemuctl's README for its commands
-  deprecate! date: "2026-12-27", because: "is retired", replacement_formula: "brad-x/custom/vmctl"
+  deprecate! date: "2026-12-27", because: "is retired", replacement_cask: "brad-x/custom/vmctl-app"
 
   depends_on "libyaml"
   depends_on :macos
