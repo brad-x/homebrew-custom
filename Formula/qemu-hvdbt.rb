@@ -4,15 +4,13 @@ class QemuHvdbt < Formula
   url "https://download.qemu.org/qemu-11.2.0.tar.xz"
   sha256 "baae6eac4a6dbeffaff194e23f0fe7f72514480071bb2d0f0e9b70c3b4aaded5"
   license "GPL-2.0-only"
-  revision 6
+  revision 7
 
   livecheck do
     url "https://www.qemu.org/download/"
     regex(/href=.*?qemu[._-]v?(\d+(?:\.\d+)+)\.t/i)
   end
 
-  # The engine runs x86 guest code through Hypervisor.framework on Apple silicon
-  depends_on arch: :arm64
   depends_on "bison" => :build # target/hexagon needs bison 3; macOS has 2.3
   depends_on "libtool" => :build
   depends_on "meson" => :build
@@ -24,7 +22,6 @@ class QemuHvdbt < Formula
   # Secure Boot vars (Microsoft keys enrolled) are generated at install: QEMU
   # ships the secure x86 firmware but only a blank vars template
   depends_on "virt-firmware" => :build
-  depends_on xcode: ["16.0", :build] # the engine is a Swift package
   depends_on :macos
 
   depends_on "capstone"
@@ -52,11 +49,17 @@ class QemuHvdbt < Formula
 
   conflicts_with "qemu", because: "both install the same binaries"
 
+  # The engine runs x86 guest code through Hypervisor.framework on Apple
+  # silicon. Intel Macs have -accel hvf for that.
   # Source/HybridHypervisor from AotianNeo/VirtualIntelMacOnAppleSilicon, with the
   # changes this build needs; see https://git.brad-x.com/brad/HybridHypervisor
-  resource "engine" do
-    url "https://git.brad-x.com/brad/HybridHypervisor/archive/hvdbt-2026.12.28.tar.gz"
-    sha256 "bebf2a9394eda1f69b8f8c34837713280a10455be4bad6816e56a0eecbe573e0"
+  on_arm do
+    depends_on xcode: ["16.0", :build] # the engine is a Swift package
+
+    resource "engine" do
+      url "https://git.brad-x.com/brad/HybridHypervisor/archive/hvdbt-2026.12.28.tar.gz"
+      sha256 "bebf2a9394eda1f69b8f8c34837713280a10455be4bad6816e56a0eecbe573e0"
+    end
   end
 
   # QEMU's configure needs the wheel module to install its own Python package;
@@ -74,74 +77,10 @@ class QemuHvdbt < Formula
     sha256 "83470f393b9a200838b2292a65ca5708a109005d65a6422f3fa23cb21c8179b9"
   end
 
-  # The hand-off interface between TCG and the engine, and the x86 glue that drives it
+  # Our changes to QEMU, as one patch file: see https://git.brad-x.com/brad/qemu
   patch do
-    url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/0001-util-bitmap-add-bitmap_count_and_clear_atomic.patch"
-    sha256 "b02c554c62d63123f6ff8a0d491202a0d36ba9fe2a10b0ea0b840c80a76c92c4"
-  end
-
-  patch do
-    url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/0002-system-add-helpers-for-an-execution-loop-outside-TCG.patch"
-    sha256 "f26d198120717181151ed7ef556304476d5f9e135eee93a05919f3f0637872b1"
-  end
-
-  patch do
-    url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/0003-accel-tcg-add-a-hand-off-interface-for-an-external-C.patch"
-    sha256 "687819959939a497a4f165c7a0f3f41811d504f1b8b520ccd4eebc21c32fbeff"
-  end
-
-  patch do
-    url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/0004-target-i386-hw-intc-apic-hook-the-x86-hand-off-point.patch"
-    sha256 "1e0e8241770c6cc6a157d8c4d2e24f6b316876b29017f14abe9b74ef87ef3676"
-  end
-
-  patch do
-    url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/0005-meson-add-the-hvdbt_engine-option.patch"
-    sha256 "c5412ec91e92be9716a1fbaf8f8f324515f24e51c6e2ff35f10559632ef08494"
-  end
-
-  patch do
-    url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/0006-target-i386-add-the-hvdbt-hybrid-engine-glue.patch"
-    sha256 "8c580916be00e3e2c851ebae7c2d31b0fe79d19d6b76e21303be0f66d3e8e27f"
-  end
-
-  patch do
-    url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/0007-target-i386-support-PCID-under-TCG.patch"
-    sha256 "1a519f961c49a182e3ffb6e7ad2c28932b2d8b7cc10a8148d3208cfeac99d1f4"
-  end
-
-  # lseek(SEEK_DATA) on an HFS/APFS-compressed file can fail with ENXIO, and
-  # file-posix then reads it as all holes (pflash firmware comes up as zeros).
-  # Upstream fix, as carried by MacPorts' qemu port (QEMU issue #3124).
-  patch do
-    url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/qemu-block-file-posix-compressed.patch"
-    sha256 "1c6d050635e0fe21c093b082c6f216db0681e95631b9f1467c39ada6d7fa94a4"
-  end
-
-  # Cocoa: scaled dirty-rect redraws smear around a guest-drawn cursor
-  patch do
-    url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/qemu-cocoa-dirty-rect-clip.patch"
-    sha256 "5185be0601c310d1bdfe5c0dc28485ad3a04da4732ecf913da5da2016e5069be"
-  end
-
-  # Cocoa: events during exit (the AOT cache save) used the freed keyboard state
-  patch do
-    url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/qemu-cocoa-exit-kbd.patch"
-    sha256 "13561d731ffa2bc131b632f06eeec563ac61361d0f618853008296ee3d65e31b"
-  end
-
-  # From UTM's QEMU: CoreAudio jitter buffer, HDA pacing, USB and EDID fixes,
-  # PowerMac DMA and reset fixes, the Screamer sound chip, virtio-ramfb,
-  # virtio-gpu queue and snapshot fixes
-  patch do
-    url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/qemu-utm-extras.patch"
-    sha256 "da2890ea7970b32f2d61fc5e9d9ae221b36f24cc9a0edad35d93ef562cbe0824"
-  end
-
-  # -accel hvf,ipa-granule-size=0x1000 (arm64 guests: Venus blob mappings)
-  patch do
-    url "https://github.com/brad-x/homebrew-custom/raw/main/patches/qemu-hvdbt/qemu-hvf-ipa-granule.patch"
-    sha256 "e3f81270d52c1b73d663b4a84b2e42c10c4fca3a396ebfcb337ac8683b833d6b"
+    url "https://git.brad-x.com/brad/qemu/releases/download/v11.2.0-hvdbt.1/qemu-11.2.0-hvdbt.1.patch"
+    sha256 "73fd7f62f70e58c7016ccedd41d5509d1e812866c8f7aba4f552235a457c2411"
   end
 
   def install
@@ -151,12 +90,14 @@ class QemuHvdbt < Formula
     rm(Dir["python/wheels/*"] - Dir["python/wheels/{pycotap,qemu_qmp}-*-none-any.whl"])
     resource("wheel").stage buildpath/"python/wheels"
 
-    engine = buildpath/"hvdbt-engine"
-    resource("engine").stage engine
-    # SwiftPM can't apply its own sandbox inside Homebrew's
-    inreplace engine/"build.sh", "swift_flags=(--build-system native",
-                                 "swift_flags=(--disable-sandbox --build-system native"
-    system engine/"build.sh", "release", "--library-only"
+    if Hardware::CPU.arm?
+      engine = buildpath/"hvdbt-engine"
+      resource("engine").stage engine
+      # SwiftPM can't apply its own sandbox inside Homebrew's
+      inreplace engine/"build.sh", "swift_flags=(--build-system native",
+                                   "swift_flags=(--disable-sandbox --build-system native"
+      system engine/"build.sh", "release", "--library-only"
+    end
 
     # Only for QEMU: SwiftPM also reads LIBTOOL, and archives the engine with
     # Apple's libtool options, which GNU libtool rejects
@@ -181,11 +122,12 @@ class QemuHvdbt < Formula
       --enable-zstd
       --enable-usb-redir
       --extra-cflags=-DNCURSES_WIDECHAR=1
-      --hvdbt-engine=#{engine}
       --disable-gtk
       --enable-cocoa
       --enable-sdl
     ]
+
+    args << "--hvdbt-engine=#{engine}" if Hardware::CPU.arm?
 
     # Sharing Samba directories in QEMU requires the samba.org smbd which is
     # incompatible with the macOS-provided version. This will lead to

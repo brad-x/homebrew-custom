@@ -43,7 +43,7 @@ its formulae.
 | `qemuctl` | Retired: use `vmctl`, which runs the same VMs |
 | `vmnet-helper` | vmnet.framework networking for VMs without running them as root |
 | `virt-firmware` | Tools for VM firmware (edk2 varstores, Secure Boot keys) |
-| `qemu-hvdbt` | QEMU 11.2 with the HybridHypervisor x86 engine: x86 guests on Apple silicon (arm64 only; conflicts with `qemu`) |
+| `qemu-hvdbt` | QEMU 11.2 for Apple silicon and Intel, with vmctl's own window and, on Apple silicon, the HybridHypervisor x86 engine (conflicts with `qemu`) |
 | `qemu-utm@10` | QEMU 10.0 with UTM's patch set |
 | `qemu-utm@7` | QEMU 7.2 with UTM's patch set |
 | `qemu`, `qemu@7` | QEMU 11.0 and 7.2 |
