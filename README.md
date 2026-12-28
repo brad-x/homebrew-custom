@@ -62,12 +62,12 @@ brew install --cask brad-x/custom/vmctl-app
 
 It runs vmctl's installer, which asks for your password.
 
-The cask replaces the `vmctl` formula. If you have the formula, remove it first;
-your VMs in `~/.vmctl` stay:
+The cask replaces the `vmctl` formula. If you had the formula, `brew update`
+installs the cask in its place (or shows how, if you haven't trusted this tap).
+Then remove the old one; your VMs in `~/.vmctl` stay:
 
 ```sh
-brew uninstall --formula vmctl
-rm /Applications/vmctl.app      # only if it's the link to the formula's app
+brew uninstall --formula --force vmctl
 ```
 
 ### Other
