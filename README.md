@@ -50,6 +50,20 @@ its formulae.
 | `spice-server` | SPICE remote display server, used by the QEMU builds |
 | `nbd` | Network Block Device tools |
 
+### vmctl with everything in it
+
+The cask `vmctl-app` installs the released app with its own QEMU, for macOS 26
+or later on Apple silicon and Intel. Nothing is built and no formula is needed:
+
+```sh
+brew install --cask brad-x/custom/vmctl-app
+```
+
+It runs vmctl's installer, which asks for your password. Use either the cask or
+the `vmctl` formula, not both: each has a `vmctl` command.
+
+### vmctl and QEMU from formulae
+
 A typical VM setup:
 
 ```sh
