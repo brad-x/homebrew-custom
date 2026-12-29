@@ -77,6 +77,15 @@ class QemuHvdbt < Formula
     sha256 "83470f393b9a200838b2292a65ca5708a109005d65a6422f3fa23cb21c8179b9"
   end
 
+  # QEMU's edk2-x86_64-secure-code.fd hangs without System Management Mode, which
+  # Hypervisor.framework on Intel Macs doesn't have. This is the same firmware
+  # built without SMM_REQUIRE, from the edk2 in QEMU's archive: see qemu/firmware
+  # in https://git.brad-x.com/brad/vmctl
+  resource "edk2-x86_64-secure-nosmm-code" do
+    url "https://git.brad-x.com/brad/vmctl/raw/commit/3bbcef069649627d7ef429db60ceb3cace2198b1/qemu/firmware/edk2-x86_64-secure-nosmm-code.fd.bz2", using: :nounzip
+    sha256 "571484657a9576358404dca2f3f1d801e4deefe7108293413d3a8f06387542c5"
+  end
+
   # Our changes to QEMU, as one patch file: see https://git.brad-x.com/brad/qemu
   patch do
     url "https://git.brad-x.com/brad/qemu/releases/download/v11.2.0-hvdbt.2/qemu-11.2.0-hvdbt.2.patch"
@@ -156,6 +165,15 @@ class QemuHvdbt < Formula
     system formula_opt_bin("virt-firmware")/"virt-fw-vars",
            "--input", share/"qemu/edk2-i386-vars.fd", "--enroll-redhat", "--secure-boot",
            "--output", share/"qemu/edk2-i386-secure-vars.fd"
+
+    # vmctl takes this one on Intel Macs, with the same vars. Without SMM, an
+    # administrator in the guest can change the UEFI settings, so the usual one
+    # is better wherever it works.
+    resource("edk2-x86_64-secure-nosmm-code").stage do
+      (share/"qemu/edk2-x86_64-secure-nosmm-code.fd").binwrite(
+        Utils.safe_popen_read("/usr/bin/bunzip2", "-c", "edk2-x86_64-secure-nosmm-code.fd.bz2"),
+      )
+    end
   end
 
   test do
@@ -178,6 +196,7 @@ class QemuHvdbt < Formula
     assert_match "file format: raw", shell_output("#{bin}/qemu-img info FLOPPY.img")
     assert_path_exists share/"qemu/edk2-i386-secure-vars.fd"
     assert_path_exists share/"qemu/edk2-arm-vars.fd"
+    assert_equal 3_653_632, (share/"qemu/edk2-x86_64-secure-nosmm-code.fd").size
 
     # The engine needs the hypervisor entitlement on qemu-system-x86_64, and the
     # signature mustn't have been clobbered
