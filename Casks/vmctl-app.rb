@@ -1,6 +1,6 @@
 cask "vmctl-app" do
-  version "0.3.0"
-  sha256 "55e6d6e191c9e5f80c81e27aa12b26a09b2bab3e6feec9ab55c43a10d2c7b593"
+  version "0.4.0"
+  sha256 "ed508f4c131b70149227345a2962588c186cf68c5e29643efc6f1d34783cb423"
 
   url "https://git.brad-x.com/brad/vmctl/releases/download/v#{version}/vmctl-#{version}.pkg"
   name "vmctl"
