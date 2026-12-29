@@ -4,7 +4,7 @@ class QemuHvdbt < Formula
   url "https://download.qemu.org/qemu-11.2.0.tar.xz"
   sha256 "baae6eac4a6dbeffaff194e23f0fe7f72514480071bb2d0f0e9b70c3b4aaded5"
   license "GPL-2.0-only"
-  revision 8
+  revision 9
 
   livecheck do
     url "https://www.qemu.org/download/"
@@ -88,8 +88,8 @@ class QemuHvdbt < Formula
 
   # Our changes to QEMU, as one patch file: see https://git.brad-x.com/brad/qemu
   patch do
-    url "https://git.brad-x.com/brad/qemu/releases/download/v11.2.0-hvdbt.2/qemu-11.2.0-hvdbt.2.patch"
-    sha256 "87115927a7ed1608b90d5d4d113322618603ab867cfda182117855f068e5db46"
+    url "https://git.brad-x.com/brad/qemu/releases/download/v11.2.0-hvdbt.3/qemu-11.2.0-hvdbt.3.patch"
+    sha256 "5e580b327990b7605819d2c9a2b7714222736d900c7199c4df94d8b9c1278978"
   end
 
   def install
