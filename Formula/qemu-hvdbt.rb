@@ -4,7 +4,7 @@ class QemuHvdbt < Formula
   url "https://download.qemu.org/qemu-11.2.0.tar.xz"
   sha256 "baae6eac4a6dbeffaff194e23f0fe7f72514480071bb2d0f0e9b70c3b4aaded5"
   license "GPL-2.0-only"
-  revision 10
+  revision 11
 
   livecheck do
     url "https://www.qemu.org/download/"
@@ -57,8 +57,8 @@ class QemuHvdbt < Formula
     depends_on xcode: ["16.0", :build] # the engine is a Swift package
 
     resource "engine" do
-      url "https://git.brad-x.com/brad/HybridHypervisor/archive/hvdbt-2026.12.31.tar.gz"
-      sha256 "c47f2c255c952dcc2d5af1daefe97f4e7c09ddc548d19ba61b72549b4b0ee54b"
+      url "https://git.brad-x.com/brad/HybridHypervisor/archive/hvdbt-2026.12.31.1.tar.gz"
+      sha256 "074c6b24db37c9c228ad26bd2bb090fd6efe8038abb0356d91c9975dff5b5521"
     end
   end
 
