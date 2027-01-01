@@ -1,3 +1,4 @@
 {
+  "qemuctl": "brad-x/custom/vmctl-app",
   "vmctl": "brad-x/custom/vmctl-app"
 }

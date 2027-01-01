@@ -40,7 +40,6 @@ its formulae.
 
 | Formula | What it is |
 | --- | --- |
-| `qemuctl` | Retired: use the cask `vmctl-app`, which runs the same VMs |
 | `vmnet-helper` | vmnet.framework networking for VMs without running them as root |
 | `virt-firmware` | Tools for VM firmware (edk2 varstores, Secure Boot keys) |
 | `qemu-hvdbt` | QEMU 11.2 for Apple silicon and Intel, with vmctl's own window and, on Apple silicon, the HybridHypervisor x86 engine (conflicts with `qemu`) |
