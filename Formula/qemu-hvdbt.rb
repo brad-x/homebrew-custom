@@ -4,7 +4,7 @@ class QemuHvdbt < Formula
   url "https://download.qemu.org/qemu-11.2.0.tar.xz"
   sha256 "baae6eac4a6dbeffaff194e23f0fe7f72514480071bb2d0f0e9b70c3b4aaded5"
   license "GPL-2.0-only"
-  revision 11
+  revision 12
 
   livecheck do
     url "https://www.qemu.org/download/"
@@ -57,8 +57,8 @@ class QemuHvdbt < Formula
     depends_on xcode: ["16.0", :build] # the engine is a Swift package
 
     resource "engine" do
-      url "https://git.brad-x.com/brad/HybridHypervisor/archive/hvdbt-2026.12.31.1.tar.gz"
-      sha256 "074c6b24db37c9c228ad26bd2bb090fd6efe8038abb0356d91c9975dff5b5521"
+      url "https://git.brad-x.com/brad/HybridHypervisor/archive/hvdbt-2026.12.31.2.tar.gz"
+      sha256 "8bc500d657555cc29451c5b853a32f95589f71851d9bdc4a42e72dfff232a8cd"
     end
   end
 
@@ -88,8 +88,8 @@ class QemuHvdbt < Formula
 
   # Our changes to QEMU, as one patch file: see https://git.brad-x.com/brad/qemu
   patch do
-    url "https://git.brad-x.com/brad/qemu/releases/download/v11.2.0-hvdbt.4/qemu-11.2.0-hvdbt.4.patch"
-    sha256 "1bbd3bc5d9031f636519034bfdf06e2c5cb7a7f6730ad1d89dc3450e9e81c2a3"
+    url "https://git.brad-x.com/brad/qemu/releases/download/v11.2.0-hvdbt.5/qemu-11.2.0-hvdbt.5.patch"
+    sha256 "475bed18fe48b8279e0587806b498f66841d35b29513bf8488a15476cff58d13"
   end
 
   def install
