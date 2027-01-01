@@ -52,12 +52,12 @@ class QemuHvdbt < Formula
   # The engine runs x86 guest code through Hypervisor.framework on Apple
   # silicon. Intel Macs have -accel hvf for that.
   # Source/HybridHypervisor from AotianNeo/VirtualIntelMacOnAppleSilicon, with the
-  # changes this build needs; see https://git.brad-x.com/brad/HybridHypervisor
+  # changes this build needs; see https://github.com/brad-x/HybridHypervisor
   on_arm do
     depends_on xcode: ["16.0", :build] # the engine is a Swift package
 
     resource "engine" do
-      url "https://git.brad-x.com/brad/HybridHypervisor/archive/hvdbt-2026.12.31.2.tar.gz"
+      url "https://github.com/brad-x/HybridHypervisor/releases/download/hvdbt-2026.12.31.2/hvdbt-2026.12.31.2.tar.gz"
       sha256 "8bc500d657555cc29451c5b853a32f95589f71851d9bdc4a42e72dfff232a8cd"
     end
   end
@@ -80,15 +80,15 @@ class QemuHvdbt < Formula
   # QEMU's edk2-x86_64-secure-code.fd hangs without System Management Mode, which
   # Hypervisor.framework on Intel Macs doesn't have. This is the same firmware
   # built without SMM_REQUIRE, from the edk2 in QEMU's archive: see qemu/firmware
-  # in https://git.brad-x.com/brad/vmctl
+  # in https://github.com/brad-x/vmctl
   resource "edk2-x86_64-secure-nosmm-code" do
-    url "https://git.brad-x.com/brad/vmctl/raw/commit/3bbcef069649627d7ef429db60ceb3cace2198b1/qemu/firmware/edk2-x86_64-secure-nosmm-code.fd.bz2", using: :nounzip
+    url "https://raw.githubusercontent.com/brad-x/vmctl/3bbcef069649627d7ef429db60ceb3cace2198b1/qemu/firmware/edk2-x86_64-secure-nosmm-code.fd.bz2", using: :nounzip
     sha256 "571484657a9576358404dca2f3f1d801e4deefe7108293413d3a8f06387542c5"
   end
 
-  # Our changes to QEMU, as one patch file: see https://git.brad-x.com/brad/qemu
+  # Our changes to QEMU, as one patch file: see https://github.com/brad-x/qemu
   patch do
-    url "https://git.brad-x.com/brad/qemu/releases/download/v11.2.0-hvdbt.5/qemu-11.2.0-hvdbt.5.patch"
+    url "https://github.com/brad-x/qemu/releases/download/v11.2.0-hvdbt.5/qemu-11.2.0-hvdbt.5.patch"
     sha256 "475bed18fe48b8279e0587806b498f66841d35b29513bf8488a15476cff58d13"
   end
 

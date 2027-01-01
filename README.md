@@ -52,7 +52,7 @@ its formulae.
 
 ### vmctl
 
-The cask `vmctl-app` installs [vmctl](https://git.brad-x.com/brad/vmctl), the
+The cask `vmctl-app` installs [vmctl](https://github.com/brad-x/vmctl), the
 Mac app and command line tool for Virtualization.framework and QEMU VMs. It
 brings its own QEMU, and runs on macOS 26 or later, on Apple silicon and Intel:
 
