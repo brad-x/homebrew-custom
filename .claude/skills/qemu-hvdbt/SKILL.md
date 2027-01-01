@@ -11,8 +11,8 @@ description: Update, rebuild or test qemu-hvdbt, the QEMU build linked against t
 
 | Piece | Where |
 |---|---|
-| Engine source | git.brad-x.com/brad/HybridHypervisor. `main` holds upstream's engine plus our changes; fixes go in by PR. Releases are annotated tags named `hvdbt-YYYY.MM.DD` on `main`. |
-| QEMU changes | git.brad-x.com/brad/qemu (public fork), one branch per QEMU version (`hvdbt-11.2`), one commit per change. `HVDBT.md` there explains it. **The only place to change QEMU.** |
+| Engine source | github.com/brad-x/HybridHypervisor. `main` holds upstream's engine plus our changes; fixes go in by PR. Releases are annotated tags named `hvdbt-YYYY.MM.DD` on `main`. |
+| QEMU changes | github.com/brad-x/qemu, one branch per QEMU version (`hvdbt-11.2`), one commit per change. `HVDBT.md` there explains it. **The only place to change QEMU.** |
 | Patch file | A release of the fork, tag `v11.2.0-hvdbt.N`, with one file `qemu-11.2.0-hvdbt.N.patch`. |
 | Formula | `homebrew-custom/Formula/qemu-hvdbt.rb` (GitHub brad-x/homebrew-custom). |
 | Port | `macports-custom/emulators/qemu-hvdbt/Portfile` (Gitea brad/macports-custom): `qemu_patch`, `engine_tag` and their checksums. |
@@ -30,7 +30,7 @@ Keep the change to `util/fdmon-poll.c` on a QEMU bump, unless upstream has it: m
 ## Change QEMU
 
 1. Commit on the version's branch in the fork, one commit per change, through a PR. Take over a change from UTM or upstream with the source in the message.
-2. `scripts/hvdbt-release.sh v11.2.0-hvdbt.N <folder>` tags the release, makes the patch file and checks that it applies to QEMU's archive. Push the tag and attach the file: `tea release create <tag> --repo brad/qemu --title <tag> --asset <file>`.
+2. `scripts/hvdbt-release.sh v11.2.0-hvdbt.N <folder>` tags the release, makes the patch file and checks that it applies to QEMU's archive. Push the tag and attach the file: `gh release create <tag> --repo brad-x/qemu --verify-tag --title <tag> <file>`.
 3. Bump the three users: port (rmd160, sha256, size, `revision`), formula (sha256, `revision`), and `qemu/sources.list` in vmctl. The packages can't be tested by others before the release is public.
 
 The fork's `AGENTS.md` (QEMU's own) applies: an `AI-used-for:` trailer in each commit, and nothing written by AI goes to QEMU's maintainers. A report or patch for upstream is the user's to write.
@@ -51,7 +51,7 @@ Packaging gotchas:
 ## Pick up engine changes
 
 1. Change HybridHypervisor through a branch and a PR into `main`. If `hvdbt.c` in brad/qemu has to change with it, make a release there too: the glue and the engine ABI (`Sources/CEngine/include/engine_abi.h`) must match.
-2. Tag the result `hvdbt-<date>` (annotated, `git tag -a`, like the others; `hvdbt-2026.12.07` slipped through as a lightweight tag) and push the tag. Download `https://git.brad-x.com/brad/HybridHypervisor/archive/<tag>.tar.gz` twice and check the sha256 matches both times (Gitea's archives are stable). Update the resource in the formula, and `engine_tag` plus the checksums in the port.
+2. Tag the result `hvdbt-<date>` (annotated, `git tag -a`) and push the tag. Make the archive with `git archive --format=tar.gz --prefix=hybridhypervisor/ -o hvdbt-<date>.tar.gz hvdbt-<date>` and attach it to a GitHub release of that tag: the archives GitHub makes by itself can change their checksum. Update the resource in the formula, and `engine_tag` plus the checksums in the port.
 3. Check the new engine against Windows with the `hvdbt-windows-test` skill:
    - `aescheck 150 4` must report 0 bad blocks;
    - several fresh-overlay hash boots must all show 0 differing lines.
@@ -79,6 +79,19 @@ Packaging gotchas:
   - The stderr must contain `hvdbt: the engine takes over`.
   - Reference on 2026-12-01: boot about 5.3s; loop 1.9s; sha256 1.34s with hash `a6d72ac7…6484`; 500×true 0.87s; dd 0.66s. Plain TCG boots in 18s, with the loop at 17s.
   - `debbench.sh` boots Debian 13. The first boot answers the prompts itself and takes several minutes.
+
+## The +gl variant (MacPorts only)
+
+`qemu-hvdbt +gl` adds virtio-gpu 3D: OpenGL through virgl on ANGLE/Metal, and Vulkan through Venus on MoltenVK. The Homebrew formula has no equivalent.
+
+- **Dependencies:** `libepoxy +egl`, `angle` (our copy of MacPorts' port with a default `+metal` variant) and `virglrenderer-venus` (UTM's fork). The fork conflicts with MacPorts' `virglrenderer`. All three live in macports-custom `graphics/`.
+- **Patches:** all in the fork, along with the rest.
+- **Display:** `-display cocoa,gl=es`, `sdl,gl=es`, or `vmctl` (the window in vmctl). virgl and Venus work on Apple silicon and Intel.
+- **Testing:** use the `gl-stack-test` skill (`run-x86.sh` on the test Mac).
+
+## Compressed firmware
+
+MacPorts installs files APFS-compressed, and without the commit "file-posix: Fix seeking compressed files on macOS" (QEMU issue #3124) pflash firmware reads as zeros and EFI guests halt at the reset vector. On a QEMU bump, drop it only if upstream has merged it.
 
 ## Known build requirements
 
